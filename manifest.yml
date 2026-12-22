@@ -1,0 +1,107 @@
+modules:
+  rovo:agent:
+    - key: promise-check-agent
+      name: Promise Check
+      description: >
+        Finds the promises made to a customer in call notes and saves them so
+        you can check them against Jira.
+      prompt: resource:prompts;agent.txt
+      conversationStarters:
+        - Check the promises on this page
+      actions:
+        - read-call-notes
+        - save-promises
+  action:
+    - key: read-call-notes
+      name: Read call notes
+      function: read-call-notes-fn
+      actionVerb: GET
+      description: >
+        Reads the title and full text of a Confluence page of customer call
+        notes. Use it before looking for promises.
+      inputs:
+        pageId:
+          title: Page ID
+          type: string
+          required: false
+          description: >
+            Numeric ID of the Confluence page. Leave it out to read the page
+            the user is viewing.
+    - key: save-promises
+      name: Save promises for review
+      function: save-promises-fn
+      actionVerb: CREATE
+      description: >
+        Saves the promises found in the call notes so the user can review them.
+        Every quote is checked against the page, and promises whose quote is
+        not there are rejected. Does not change Jira or the page.
+      inputs:
+        promisesJson:
+          title: Promises
+          type: string
+          required: true
+          description: >
+            JSON array with every promise found on the page. Each item has
+            "text" (short description), "customer" (company name or empty),
+            "quote" (exact words copied from the page) and "dueDate"
+            (YYYY-MM-DD or null).
+        pageId:
+          title: Page ID
+          type: string
+          required: false
+          description: >
+            Numeric ID of the Confluence page. Use the pageId returned by
+            read-call-notes.
+  confluence:contentBylineItem:
+    - key: promise-review
+      title: Promise Check
+      tooltip: Check promises to customers against Jira
+      icon: resource:icons;promise-check.svg
+      resource: review-screen
+      render: native
+      viewportContainer: modal
+      viewportSize: large
+      resolver:
+        function: resolver
+  jira:issueContext:
+    - key: ticket-promises
+      title: Customer promises
+      label: View promises
+      icon: resource:icons;promise-check.svg
+      resource: ticket-panel
+      render: native
+      resolver:
+        function: resolver
+  function:
+    - key: read-call-notes-fn
+      handler: index.readCallNotes
+    - key: save-promises-fn
+      handler: index.savePromises
+    - key: resolver
+      handler: index.resolver
+resources:
+  - key: prompts
+    path: prompts
+  - key: icons
+    path: icons
+  - key: review-screen
+    path: src/frontend/page.jsx
+  - key: ticket-panel
+    path: src/frontend/issue.jsx
+permissions:
+  scopes:
+    - read:page:confluence
+    - read:jira-work
+    - write:jira-work
+    - storage:app
+app:
+  runtime:
+    name: nodejs26.x
+    memoryMB: 256
+    architecture: arm64
+  id: ari:cloud:ecosystem::app/6280e3cd-8c18-47fa-b42a-76680cb99afb
+  compatibility:
+    confluence:
+      required: true
+    jira:
+      required: false
