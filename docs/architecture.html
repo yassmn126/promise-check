@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Promise Check: how it's built</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #fff; }
+  body { display: grid; place-items: center; overflow: hidden; }
+  /* Largest 16:9 box that fits the window, so it fills a recording. */
+  svg { display: block; width: min(100vw, 177.78vh); height: auto; }
+  text { font-family: "Atlassian Sans", "Segoe UI", -apple-system, Roboto, Arial, sans-serif; fill: #172b4d; }
+  .heading { font-size: 46px; font-weight: 700; }
+  .title { font-size: 29px; font-weight: 700; }
+  .body { font-size: 22px; fill: #44546f; }
+  .tag { font-size: 21px; font-weight: 600; }
+  .item { font-size: 22px; font-weight: 600; }
+  .blue { fill: #0c66e4; }
+  .purple { fill: #7f3fbf; }
+  .navy { fill: #c3d5f5; }
+  .on-dark { fill: #fff; }
+  .on-dark-soft { fill: #dce7fb; }
+  .card { stroke-width: 2.5; }
+  .atlassian { fill: #f0f6ff; stroke: #8fb8f6; }
+  .rovo { fill: #f8f1ff; stroke: #c49ae8; }
+  .code { fill: #1c2b54; stroke: #1c2b54; }
+  .store { fill: #fff; stroke: #1c2b54; }
+  .inner { fill: #fff; stroke-width: 2; }
+  .line { fill: none; stroke: #44546f; stroke-width: 4; stroke-linejoin: round; }
+  .person { stroke: #0c66e4; }
+</style>
+</head>
+<body>
+<svg viewBox="0 0 1600 900" role="img" aria-labelledby="t d">
+  <title id="t">How Promise Check works</title>
+  <desc id="d">The Rovo agent reads call notes from Confluence and saves promises. App code checks every quote before Forge storage keeps it. App code then compares promises with live Jira tickets and shows the status on the Confluence review screen and in the Jira ticket panel. A person clicks to link or create a ticket.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 10 5 0 10Z" fill="#44546f"/></marker>
+    <marker id="arrow-person" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 10 5 0 10Z" fill="#0c66e4"/></marker>
+  </defs>
+
+  <text class="heading" x="60" y="86">How Promise Check works</text>
+
+  <!-- Finding promises -->
+  <rect class="card atlassian" x="60" y="135" width="290" height="230" rx="16"/>
+  <text class="tag blue" x="86" y="178">Confluence</text>
+  <text class="title" x="86" y="222">Call notes</text>
+  <text class="body" x="86" y="262">What we told the</text>
+  <text class="body" x="86" y="292">customer</text>
+
+  <rect class="card rovo" x="430" y="135" width="380" height="230" rx="16"/>
+  <text class="tag purple" x="456" y="178">Rovo</text>
+  <text class="title" x="456" y="222">Promise Check agent</text>
+  <rect class="inner rovo" style="fill:#fff" x="456" y="244" width="328" height="44" rx="8"/>
+  <text class="item" x="472" y="274">Read call notes</text>
+  <rect class="inner rovo" style="fill:#fff" x="456" y="300" width="328" height="44" rx="8"/>
+  <text class="item" x="472" y="330">Save promises, you confirm</text>
+
+  <rect class="card code" x="890" y="135" width="290" height="230" rx="16"/>
+  <text class="tag navy" x="916" y="178">App code</text>
+  <text class="title on-dark" x="916" y="222">Quote check</text>
+  <text class="body on-dark-soft" x="916" y="262">Rejects any quote</text>
+  <text class="body on-dark-soft" x="916" y="292">not on the page</text>
+
+  <rect class="card store" x="1260" y="135" width="280" height="230" rx="16"/>
+  <text class="tag" x="1286" y="178">Forge</text>
+  <text class="title" x="1286" y="222">Storage</text>
+  <text class="body" x="1286" y="262">Promises and</text>
+  <text class="body" x="1286" y="292">ticket links</text>
+
+  <!-- Checking promises -->
+  <rect class="card atlassian" x="60" y="465" width="350" height="250" rx="16"/>
+  <text class="tag blue" x="86" y="508">Confluence</text>
+  <text class="title" x="86" y="552">Review screen</text>
+  <text class="body" x="86" y="592">Opens from the byline</text>
+  <text class="body" x="86" y="622">under the page title</text>
+  <text class="body" x="86" y="652">(UI Kit)</text>
+
+  <rect class="card code" x="580" y="465" width="380" height="250" rx="16"/>
+  <text class="tag navy" x="606" y="508">App code</text>
+  <text class="title on-dark" x="606" y="552">Status check</text>
+  <text class="body on-dark-soft" x="606" y="592">Promised date against live</text>
+  <text class="body on-dark-soft" x="606" y="622">due date, owner and status</text>
+  <text class="item on-dark" x="606" y="672">Fixed rules, not AI</text>
+
+  <rect class="card atlassian" x="1130" y="465" width="410" height="250" rx="16"/>
+  <text class="tag blue" x="1156" y="502">Jira</text>
+  <rect class="inner atlassian" style="fill:#fff" x="1152" y="518" width="366" height="82" rx="10"/>
+  <text class="item" x="1170" y="552">Live tickets</text>
+  <text class="body" x="1170" y="584">Due date, owner, status</text>
+  <rect class="inner atlassian" style="fill:#fff" x="1152" y="614" width="366" height="82" rx="10"/>
+  <text class="item" x="1170" y="648">Customer promises panel</text>
+  <text class="body" x="1170" y="680">The promise, in the ticket</text>
+
+  <!-- Arrows -->
+  <path class="line" marker-end="url(#arrow)" d="M350 250H426"/>
+  <path class="line" marker-end="url(#arrow)" d="M810 250H886"/>
+  <path class="line" marker-end="url(#arrow)" d="M1180 250H1256"/>
+  <path class="line" marker-end="url(#arrow)" d="M1400 365V415H770V461"/>
+  <path class="line" marker-end="url(#arrow)" d="M1152 559H964"/>
+  <path class="line" marker-end="url(#arrow)" d="M960 655H1148"/>
+  <path class="line" marker-end="url(#arrow)" d="M580 590H414"/>
+  <path class="line person" marker-end="url(#arrow-person)" d="M235 715V765H1335V719"/>
+  <rect x="575" y="745" width="430" height="40" fill="#fff"/>
+  <text class="item blue" x="790" y="773" text-anchor="middle">A person clicks to link or create a ticket</text>
+
+  <!-- Trust note -->
+  <rect x="60" y="815" width="1480" height="60" rx="12" fill="#e9f2ff"/>
+  <g text-anchor="middle">
+    <text class="item" x="310" y="853">Runs on Atlassian, as the current user</text>
+    <text class="item" x="800" y="853">People approve every change</text>
+    <text class="item" x="1290" y="853">No external AI service</text>
+  </g>
+</svg>
+</body>
+</html>
